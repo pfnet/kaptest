@@ -1,0 +1,4 @@
+FROM gcr.io/distroless/static-debian13:nonroot
+ARG TARGETPLATFORM
+COPY ${TARGETPLATFORM}/kaptest /usr/local/bin/kaptest
+ENTRYPOINT ["/usr/local/bin/kaptest"]

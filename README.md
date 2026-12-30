@@ -17,6 +17,20 @@ curl -sLO "https://github.com/pfnet/kaptest/releases/download/${KAPTEST_VERSION}
 tar -xvf "kaptest_${KAPTEST_VERSION}_${OS}_${ARCH}.tar.gz"
 ```
 
+### Container Image
+
+Multi-architecture container images (`linux/amd64`, `linux/arm64`) are published to GitHub Container Registry (`ghcr.io/pfnet/kaptest`):
+
+```shell
+docker run --rm -v "${PWD}:/work" -w /work ghcr.io/pfnet/kaptest:latest run <path/to/test_manifest.yaml>
+```
+
+You can also copy the binary directly in a multi-stage Dockerfile:
+
+```dockerfile
+COPY --from=ghcr.io/pfnet/kaptest:v0.2.4 /usr/local/bin/kaptest /usr/local/bin/kaptest
+```
+
 ## Migrating from v0.1.x to v0.2.x
 
 TestManifest format has been changed in v0.2.0 release.
