@@ -51,6 +51,26 @@ archives:
   - CREDITS
   - README.md
 
+dockers_v2:
+- id: kaptest
+  dockerfile: Dockerfile.goreleaser
+  images:
+  - ghcr.io/pfnet/kaptest
+  tags:
+  - "v{{ .Version }}"
+  - "{{ if not .IsPrerelease }}latest{{ end }}"
+  platforms:
+  - linux/amd64
+  - linux/arm64
+  labels:
+    org.opencontainers.image.title: "{{ .ProjectName }}"
+    org.opencontainers.image.description: "Kubernetes Admission Policy TESTing tool"
+    org.opencontainers.image.source: "https://github.com/pfnet/kaptest"
+    org.opencontainers.image.version: "{{ .Version }}"
+    org.opencontainers.image.revision: "{{ .FullCommit }}"
+    org.opencontainers.image.created: "{{ .Date }}"
+    org.opencontainers.image.licenses: "Apache-2.0"
+
 changelog:
   sort: asc
   filters:
