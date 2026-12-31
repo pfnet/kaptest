@@ -220,8 +220,8 @@ func makeVersionedAttribute(p ValidationParams) (*admission.VersionedAttributes,
 			true, // dryRun
 			p.UserInfo,
 		),
-		VersionedOldObject: p.OldObject,
-		VersionedObject:    p.Object,
+		VersionedOldObject: newVersionedObject(p.OldObject),
+		VersionedObject:    newVersionedObject(p.Object),
 		VersionedKind:      nameWithGVK.gvk,
 		Dirty:              false,
 	}, groupVersionResource

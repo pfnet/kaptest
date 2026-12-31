@@ -28,6 +28,6 @@ func (*authz) Authorize(ctx context.Context, a authorizer.Attributes) (authorize
 	return authorizer.DecisionAllow, "reason: stub", nil
 }
 
-func stubAuthz() authorizer.Authorizer {
+func stubAuthz() unconditionalAuthorizer {
 	return &authz{}
 }

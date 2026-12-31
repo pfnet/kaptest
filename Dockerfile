@@ -1,4 +1,4 @@
-FROM golang:1.26 AS builder
+FROM golang:1.27 AS builder
 ARG GOOS
 ARG GOARCH
 ARG APP_NAME
@@ -12,7 +12,7 @@ RUN --mount=type=cache,target=/go/pkg/mod/ \
 
 # Lint
 FROM builder AS lint-internal
-COPY --from=golangci/golangci-lint:v2.12.2 /usr/bin/golangci-lint /usr/bin/golangci-lint
+COPY --from=golangci/golangci-lint:v2.16.0 /usr/bin/golangci-lint /usr/bin/golangci-lint
 RUN --mount=type=cache,target=/go/pkg/mod/ \
     --mount=type=bind,target=. \
     golangci-lint run
@@ -26,7 +26,7 @@ FROM builder AS test-internal
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/go/pkg/mod/ \
     --mount=type=bind,target=. \
-    go test -v ./...
+    scripts/test.sh
 
 # Test examples
 FROM builder AS test-examples
@@ -43,8 +43,9 @@ COPY --from=test-internal /app /
 FROM builder AS build
 RUN --mount=type=cache,target=/root/.cache/go-build \
     --mount=type=cache,target=/go/pkg/mod/ \
-    --mount=type=bind,target=. \
-    CGO_ENABLED=0 GOOS=${GOOS:-linux} GOARCH=${GOARCH:-amd64} go build -a -o /${APP_NAME:-kaptest} ./internal/main.go
+    --mount=type=bind,target=.,rw \
+    scripts/build-engines.sh ${GOOS:-linux}/${GOARCH:-amd64} && \
+    CGO_ENABLED=0 GOOS=${GOOS:-linux} GOARCH=${GOARCH:-amd64} go build -a -tags embed_engines -o /${APP_NAME:-kaptest} ./internal/main.go
 
 FROM scratch AS export-binary
 ARG APP_NAME
@@ -55,8 +56,9 @@ ARG GOCREDITS_VERSION
 RUN set -x && \
     go install github.com/Songmu/gocredits/cmd/gocredits@${GOCREDITS_VERSION}
 RUN --mount=type=cache,target=/go/pkg/mod/ \
-    --mount=type=bind,source=go.sum,target=go.sum \
+    --mount=type=bind,target=/src \
     set -x && \
+    sort -u /src/go.sum /src/mods/*.sum >go.sum && \
     ls -alh /go/pkg/mod/github.com && \
     gocredits -skip-missing . >/CREDITS
 

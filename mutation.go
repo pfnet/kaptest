@@ -40,7 +40,6 @@ import (
 	"k8s.io/apiserver/pkg/admission/plugin/policy/validating"
 	webhookgeneric "k8s.io/apiserver/pkg/admission/plugin/webhook/generic"
 	"k8s.io/apiserver/pkg/admission/plugin/webhook/matchconditions"
-	"k8s.io/apiserver/pkg/authorization/authorizer"
 	apiservercel "k8s.io/apiserver/pkg/cel"
 	"k8s.io/apiserver/pkg/cel/environment"
 	"k8s.io/client-go/informers"
@@ -103,8 +102,8 @@ func (m *Mutator) versionedAttributes(p MutationParams) (*admission.VersionedAtt
 	return &admission.VersionedAttributes{
 		Attributes:         attrs,
 		VersionedKind:      gvk,
-		VersionedObject:    p.Object.DeepCopyObject(),
-		VersionedOldObject: p.OldObject,
+		VersionedObject:    newVersionedObject(p.Object.DeepCopyObject()),
+		VersionedOldObject: newVersionedObject(p.OldObject),
 	}, nil
 }
 
@@ -129,7 +128,7 @@ func NewMutator(policy *v1.MutatingAdmissionPolicy, crds ...*apiextensionsv1.Cus
 
 type mutatorContext struct {
 	tcm             patch.TypeConverterManager
-	auth            authorizer.Authorizer
+	auth            unconditionalAuthorizer
 	objInterface    admission.ObjectInterfaces
 	matcher         *matching.Matcher
 	client          *fake.Clientset
@@ -382,8 +381,9 @@ func (m *Mutator) dispatchImpl(p MutationParams, dispatcherFactory func(mCtx *mu
 	}
 
 	// Write-back GVK
-	attrs.VersionedObject.GetObjectKind().SetGroupVersionKind(p.Object.GetObjectKind().GroupVersionKind())
-	return attrs.VersionedObject, err
+	mutated := versionedObject(attrs)
+	mutated.GetObjectKind().SetGroupVersionKind(p.Object.GetObjectKind().GroupVersionKind())
+	return mutated, err
 }
 
 type namespaceParamScope struct{}

@@ -17,8 +17,10 @@ limitations under the License.
 package cmd
 
 import (
+	"errors"
 	"log/slog"
 	"os"
+	"os/exec"
 
 	"github.com/pfnet/kaptest/internal/tester"
 	"github.com/spf13/cobra"
@@ -27,6 +29,10 @@ import (
 func Execute() {
 	cmd := newRootCmd()
 	if err := cmd.Execute(); err != nil {
+		var exitErr *exec.ExitError
+		if errors.As(err, &exitErr) && exitErr.ExitCode() > 0 {
+			os.Exit(exitErr.ExitCode())
+		}
 		os.Exit(1)
 	}
 }

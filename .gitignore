@@ -104,3 +104,6 @@ go.work.sum
 kaptest
 
 dist/
+
+# Binaries built by scripts/build-engines.sh
+internal/engine/bin/

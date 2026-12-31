@@ -13,6 +13,7 @@ before:
   hooks:
   # You may remove this if you don't use go modules.
   - go mod tidy
+  - scripts/build-engines.sh linux/amd64 linux/arm64 windows/amd64 windows/arm64 darwin/amd64 darwin/arm64
 dist: ./dist
 builds:
 - main: ./internal/main.go
@@ -27,6 +28,8 @@ builds:
   - arm64
   flags:
   - -trimpath
+  tags:
+  - embed_engines
   ldflags:
   - -w -s
   - -X github.com/pfnet/kaptest/internal/cmd.version={{.Version}}

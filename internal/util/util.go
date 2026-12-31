@@ -1,30 +1,31 @@
 package util
 
 import (
-	"fmt"
-	"regexp"
+	"runtime/debug"
 	"strings"
-
-	"github.com/pfnet/kaptest"
 )
 
-// get corresponding kubernetes veresion in form of "1.xx.yy" .
+// GetSupportedKubernetesVersion returns the Kubernetes version that this binary is built against in form of "1.xx.yy".
 func GetSupportedKubernetesVersion() string {
-	k8sioapiLine := ""
-	for _, m := range strings.Split(kaptest.Gomod, "\n") {
-		if strings.Contains(m, "k8s.io/api ") {
-			k8sioapiLine = m
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		panic("build info not found")
+	}
+	for _, m := range info.Deps {
+		if m.Path != "k8s.io/api" {
+			continue
 		}
+		if m.Replace != nil {
+			m = m.Replace
+		}
+		// convert v0.xx.yy to 1.xx.yy .
+		return strings.Replace(m.Version, "v0", "1", 1)
 	}
-	if k8sioapiLine == "" {
-		panic("k8s.io/api not found")
-	}
-	re := regexp.MustCompile(`v\d+\.\d+\.\d+$`)
-	matches := re.FindStringSubmatch(k8sioapiLine)
-	if len(matches) < 1 {
-		panic(fmt.Errorf("unexpected format: '%s'", k8sioapiLine))
-	}
+	panic("k8s.io/api not found")
+}
 
-	// convert v0.xx.yy to 1.xx.yy .
-	return strings.Replace(matches[0], "v0", "1", 1)
+// GetSupportedKubernetesMinorVersion returns the same version in form of "1.xx" .
+func GetSupportedKubernetesMinorVersion() string {
+	v := GetSupportedKubernetesVersion()
+	return v[:strings.LastIndex(v, ".")]
 }
