@@ -58,6 +58,7 @@ RUN set -x && \
 RUN --mount=type=cache,target=/go/pkg/mod/ \
     --mount=type=bind,target=/src \
     set -x && \
+    for mod in /src/mods/*.mod; do go -C /src mod download -modfile="$mod" || exit 1; done && \
     sort -u /src/go.sum /src/mods/*.sum >go.sum && \
     ls -alh /go/pkg/mod/github.com && \
     gocredits -skip-missing . >/CREDITS
