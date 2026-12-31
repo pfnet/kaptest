@@ -42,6 +42,11 @@ linters:
           - gosec
           - goconst
         path: _test\.go
+      # k8s.io/apiextensions-api is not available for the older Kubernetes versions in mods/.
+      - linters:
+          - govet
+          - staticcheck
+        text: k8s\.io/apiextensions-api|Type alias apiextensionsv1\.
     paths:
       - third_party$
       - builtin$

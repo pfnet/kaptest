@@ -209,6 +209,20 @@ Kaptest focuses on evaluating CEL expressions, so even when an error occurs or `
 
 Even if you configure the `spec.failurePolicy`, it will not affect the test results.
 
+### Test against a specific Kubernetes version
+
+Policies are evaluated with the latest supported Kubernetes version by default.
+Use `--kubernetes-version` to evaluate them with another version, for example, before upgrading your cluster:
+
+```shell
+kaptest run --kubernetes-version 1.37 policy.test/kaptest.yaml
+```
+
+The latest three minor versions are supported. `kaptest version` shows the supported versions.
+
+The binaries for the other versions are embedded in `kaptest`, and extracted to a temporary file each time they are used. The file is removed right after the binary starts.
+Release binaries and `make build` include them, but a plain `go build` does not.
+
 ## Examples
 
 Examples are [here](./examples/).

@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/pfnet/kaptest/internal/util"
 	"github.com/spf13/cobra"
@@ -19,7 +20,8 @@ func newVersionCmd() *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			fmt.Printf("Version: %s\n", version)
 			fmt.Printf("Commit: %s\n", commit)
-			fmt.Printf("Supported Kubernetes Version: %s\n", util.GetSupportedKubernetesVersion())
+			fmt.Printf("Default Kubernetes Version: %s\n", util.GetSupportedKubernetesVersion())
+			fmt.Printf("Supported Kubernetes Versions: %s\n", strings.Join(supportedVersions(), ", "))
 			return nil
 		},
 	}

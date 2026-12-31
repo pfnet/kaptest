@@ -2,3 +2,15 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: ok
+spec:
+  selector:
+    matchLabels:
+      app: test
+  template:
+    metadata:
+      labels:
+        app: test
+    spec:
+      containers:
+      - name: test
+        image: test

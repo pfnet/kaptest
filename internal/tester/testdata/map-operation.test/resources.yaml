@@ -2,6 +2,18 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: base
+spec:
+  selector:
+    matchLabels:
+      app: test
+  template:
+    metadata:
+      labels:
+        app: test
+    spec:
+      containers:
+      - name: test
+        image: test
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -9,6 +21,18 @@ metadata:
   name: created
   labels:
     operation: CREATE
+spec:
+  selector:
+    matchLabels:
+      app: test
+  template:
+    metadata:
+      labels:
+        app: test
+    spec:
+      containers:
+      - name: test
+        image: test
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -16,3 +40,15 @@ metadata:
   name: updated
   labels:
     operation: UPDATE
+spec:
+  selector:
+    matchLabels:
+      app: test
+  template:
+    metadata:
+      labels:
+        app: test
+    spec:
+      containers:
+      - name: test
+        image: test
