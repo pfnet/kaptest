@@ -55,11 +55,13 @@ FROM builder AS credits
 ARG GOCREDITS_VERSION
 RUN set -x && \
     go install github.com/Songmu/gocredits/cmd/gocredits@${GOCREDITS_VERSION}
-RUN --mount=type=cache,target=/go/pkg/mod/ \
+# gocredits lists the modules found in the module cache, so start with an empty one to get the same result everywhere.
+RUN --mount=type=tmpfs,target=/go/pkg/mod/ \
     --mount=type=bind,target=/src \
     set -x && \
+    go -C /src mod download && \
     for mod in /src/mods/*.mod; do go -C /src mod download -modfile="$mod" || exit 1; done && \
-    sort -u /src/go.sum /src/mods/*.sum >go.sum && \
+    LC_ALL=C sort -u /src/go.sum /src/mods/*.sum >go.sum && \
     ls -alh /go/pkg/mod/github.com && \
     gocredits -skip-missing . >/CREDITS
 
